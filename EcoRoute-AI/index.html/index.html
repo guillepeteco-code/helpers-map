@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoRoute AI - Sistema de Monitoreo Sostenible</title>
+    <link rel="stylesheet" href="../style.css/style.css">
+</head>
+
+<body>
+
+    <!-- HEADER -->
+    <header class="header">
+        <div class="header-content">
+            <div class="header-left">
+                <h1>🌱 EcoRoute AI</h1>
+                <div class="header-info">
+                    <p>Innova School Cusco Larapa</p>
+                    <span class="separator">•</span>
+                    <p>ODS 3 - Salud y Bienestar</p>
+                </div>
+            </div>
+
+            <div class="header-right">
+                <div class="status-indicator">
+                    <span class="status-dot"></span>
+                    Sistema conectado
+                </div>
+                <p class="last-update">Última actualización: <span id="updateTime">--:--:--</span></p>
+            </div>
+        </div>
+    </header>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="main-container">
+
+        <!-- PANEL IZQUIERDO -->
+        <aside class="panel-left">
+            <div class="panel-card info-card">
+                <h3>📊 Estado General</h3>
+                <div class="stat-row">
+                    <span class="stat-label">Zonas críticas</span>
+                    <span class="stat-value" id="critical-zones">0</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label">Promedio basura</span>
+                    <span class="stat-value" id="avg-trash">0%</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label">Personal disponible</span>
+                    <span class="stat-value">2/2</span>
+                </div>
+            </div>
+
+            <div class="panel-card legend-card">
+                <h3>ℹ️ Leyenda</h3>
+                <div class="legend-item">
+                    <div class="legend-dot verde"></div>
+                    <div>
+                        <p class="legend-label">Bajo</p>
+                        <p class="legend-range">0-34%</p>
+                    </div>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-dot amarillo"></div>
+                    <div>
+                        <p class="legend-label">Medio</p>
+                        <p class="legend-range">35-69%</p>
+                    </div>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-dot rojo"></div>
+                    <div>
+                        <p class="legend-label">Alto</p>
+                        <p class="legend-range">70-100%</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel-card schedule-card">
+                <h3>🔔 Horarios de Recreos</h3>
+                <div class="schedule-item">
+                    <span class="schedule-time">09:30 - 09:50</span>
+                    <span class="schedule-label">Recreo 1️⃣</span>
+                </div>
+                <div class="schedule-item">
+                    <span class="schedule-time">11:15 - 11:35</span>
+                    <span class="schedule-label">Recreo 2️⃣</span>
+                </div>
+                <div class="schedule-item">
+                    <span class="schedule-time">13:00 - 13:20</span>
+                    <span class="schedule-label">Recreo 3️⃣</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- MAPA CENTRAL -->
+        <section class="map-container">
+            <div class="map-header">
+                <h2>📍 Plano del Colegio</h2>
+                <button class="update-btn">🔄 Actualizar</button>
+            </div>
+            
+            <!-- SVG DEL MAPA -->
+            <svg class="campus-map" viewBox="0 0 1000 700" xmlns="http://www.w3.org/2000/svg">
+                <!-- Fondo -->
+                <rect width="1000" height="700" fill="#f5f7fa" rx="15"/>
+                
+                <!-- CAMINOS (paths) -->
+                <g class="paths" stroke="#d1d5db" stroke-width="40" fill="none" stroke-linecap="round">
+                    <!-- Camino horizontal central -->
+                    <path d="M 100 350 L 900 350"/>
+                    <!-- Camino vertical central -->
+                    <path d="M 500 50 L 500 650"/>
+                    <!-- Conexiones adicionales -->
+                    <path d="M 250 350 L 250 600"/>
+                    <path d="M 750 350 L 750 100"/>
+                </g>
+
+                <!-- ZONAS (Bloques) -->
+                <!-- Zona: PATIO (Arriba Izquierda) -->
+                <g class="zone-group" data-zone="Patio" onclick="selectZoneFromMap('Patio')">
+                    <rect class="zone-block verde" x="80" y="80" width="280" height="200" rx="15"/>
+                    <text x="220" y="140" class="zone-name">Patio</text>
+                    <text x="220" y="175" class="zone-emoji">🏃</text>
+                    <text x="220" y="230" class="zone-percentage"><tspan id="patio-map-percent">18</tspan>%</text>
+                    <text x="220" y="260" class="zone-state" id="patio-map-status">Bajo</text>
+                </g>
+
+                <!-- Zona: LOBBY (Arriba Derecha) -->
+                <g class="zone-group" data-zone="Lobby" onclick="selectZoneFromMap('Lobby')">
+                    <rect class="zone-block verde" x="640" y="80" width="280" height="200" rx="15"/>
+                    <text x="780" y="140" class="zone-name">Lobby</text>
+                    <text x="780" y="175" class="zone-emoji">🚪</text>
+                    <text x="780" y="230" class="zone-percentage"><tspan id="lobby-map-percent">25</tspan>%</text>
+                    <text x="780" y="260" class="zone-state" id="lobby-map-status">Bajo</text>
+                </g>
+
+                <!-- Zona: ANDENES (Abajo Izquierda) -->
+                <g class="zone-group" data-zone="Andenes" onclick="selectZoneFromMap('Andenes')">
+                    <rect class="zone-block rojo" x="80" y="420" width="280" height="200" rx="15"/>
+                    <text x="220" y="480" class="zone-name">Andenes</text>
+                    <text x="220" y="515" class="zone-emoji">⛰️</text>
+                    <text x="220" y="570" class="zone-percentage"><tspan id="andenes-map-percent">42</tspan>%</text>
+                    <text x="220" y="600" class="zone-state" id="andenes-map-status">Medio</text>
+                </g>
+
+                <!-- Zona: CAFETÍN (Abajo Derecha) -->
+                <g class="zone-group" data-zone="Cafetín" onclick="selectZoneFromMap('Cafetín')">
+                    <rect class="zone-block rojo" x="640" y="420" width="280" height="200" rx="15"/>
+                    <text x="780" y="480" class="zone-name">Cafetín</text>
+                    <text x="780" y="515" class="zone-emoji">☕</text>
+                    <text x="780" y="570" class="zone-percentage"><tspan id="cafetin-map-percent">78</tspan>%</text>
+                    <text x="780" y="600" class="zone-state" id="cafetin-map-status">Alto</text>
+                </g>
+
+                <!-- LÍNEAS DE DISTANCIA (a zonas priorizadas) -->
+                <g class="distance-lines">
+                    <line id="distance-patio" class="distance-line" x1="220" y1="280" x2="220" y2="280" stroke="#ef4444" stroke-width="2" stroke-dasharray="5,5" opacity="0"/>
+                    <line id="distance-lobby" class="distance-line" x1="220" y1="280" x2="220" y2="280" stroke="#ef4444" stroke-width="2" stroke-dasharray="5,5" opacity="0"/>
+                    <line id="distance-andenes" class="distance-line" x1="220" y1="280" x2="220" y2="520" stroke="#ef4444" stroke-width="2" stroke-dasharray="5,5" opacity="1"/>
+                    <line id="distance-cafetin" class="distance-line" x1="220" y1="280" x2="780" y2="520" stroke="#ef4444" stroke-width="2" stroke-dasharray="5,5" opacity="0"/>
+                </g>
+
+                <!-- RUTA INTELIGENTE (línea animada) -->
+                <g class="route-group">
+                    <polyline class="route-line" points="220,280 220,420" stroke="#2563eb" stroke-width="8" fill="none" stroke-linecap="round"/>
+                    <circle class="route-marker" cx="220" cy="280" r="8" fill="#2563eb"/>
+                </g>
+
+                <!-- PERSONAL DE LIMPIEZA 1 (Limpiadora 1) -->
+                <g class="cleaner-group" id="cleaner-1">
+                    <circle cx="220" cy="280" r="35" fill="#ffffff" stroke="#2563eb" stroke-width="3"/>
+                    <text x="220" y="300" class="cleaner-icon" text-anchor="middle" font-size="50">👩‍🔧</text>
+                    <text x="220" y="330" class="cleaner-label" text-anchor="middle">L1</text>
+                </g>
+
+                <!-- PERSONAL DE LIMPIEZA 2 (Limpiadora 2) -->
+                <g class="cleaner-group" id="cleaner-2">
+                    <circle cx="780" cy="520" r="35" fill="#ffffff" stroke="#22c55e" stroke-width="3"/>
+                    <text x="780" y="540" class="cleaner-icon" text-anchor="middle" font-size="50">👨‍🔧</text>
+                    <text x="780" y="570" class="cleaner-label" text-anchor="middle">L2</text>
+                </g>
+
+                <!-- ETIQUETAS DE DISTANCIA -->
+                <g class="distance-labels">
+                    <g id="label-patio" class="distance-label" opacity="0">
+                        <rect x="100" y="120" width="120" height="35" fill="#ef4444" rx="8"/>
+                        <text x="160" y="140" text-anchor="middle" font-size="11" fill="white" font-weight="600">
+                            <tspan id="label-patio-dist">--</tspan>
+                        </text>
+                    </g>
+                    <g id="label-lobby" class="distance-label" opacity="0">
+                        <rect x="850" y="120" width="120" height="35" fill="#ef4444" rx="8"/>
+                        <text x="910" y="140" text-anchor="middle" font-size="11" fill="white" font-weight="600">
+                            <tspan id="label-lobby-dist">--</tspan>
+                        </text>
+                    </g>
+                    <g id="label-andenes" class="distance-label" opacity="0">
+                        <rect x="100" y="600" width="120" height="35" fill="#ef4444" rx="8"/>
+                        <text x="160" y="620" text-anchor="middle" font-size="11" fill="white" font-weight="600">
+                            <tspan id="label-andenes-dist">--</tspan>
+                        </text>
+                    </g>
+                    <g id="label-cafetin" class="distance-label" opacity="0">
+                        <rect x="850" y="600" width="120" height="35" fill="#ef4444" rx="8"/>
+                        <text x="910" y="620" text-anchor="middle" font-size="11" fill="white" font-weight="600">
+                            <tspan id="label-cafetin-dist">--</tspan>
+                        </text>
+                    </g>
+                </g>
+            </svg>
+        </section>
+
+        <!-- PANEL DERECHO -->
+        <aside class="panel-right">
+            <h2>📋 Detalle de Zonas</h2>
+
+            <!-- TARJETA PATIO -->
+            <div class="zone-card verde" id="card-patio" data-zone="Patio">
+                <div class="card-header">
+                    <h3>🏃 Patio</h3>
+                    <span class="priority-badge" id="priority-patio">Normal</span>
+                </div>
+                <div class="card-stat">
+                    <span>Basura:</span>
+                    <strong><span id="patio-detail-percent">18</span>%</strong>
+                </div>
+                <div class="card-stat">
+                    <span>Estado:</span>
+                    <strong id="patio-detail-status">Bajo</strong>
+                </div>
+                <div class="card-update">Actualizado hace <span id="patio-detail-time">0</span>s</div>
+            </div>
+
+            <!-- TARJETA ANDENES -->
+            <div class="zone-card amarillo" id="card-andenes" data-zone="Andenes">
+                <div class="card-header">
+                    <h3>🚌 Andenes</h3>
+                    <span class="priority-badge" id="priority-andenes">Alta</span>
+                </div>
+                <div class="card-stat">
+                    <span>Basura:</span>
+                    <strong><span id="andenes-detail-percent">42</span>%</strong>
+                </div>
+                <div class="card-stat">
+                    <span>Estado:</span>
+                    <strong id="andenes-detail-status">Medio</strong>
+                </div>
+                <div class="card-update">Actualizado hace <span id="andenes-detail-time">0</span>s</div>
+            </div>
+
+            <!-- TARJETA LOBBY -->
+            <div class="zone-card verde" id="card-lobby" data-zone="Lobby">
+                <div class="card-header">
+                    <h3>🚪 Lobby</h3>
+                    <span class="priority-badge" id="priority-lobby">Normal</span>
+                </div>
+                <div class="card-stat">
+                    <span>Basura:</span>
+                    <strong><span id="lobby-detail-percent">25</span>%</strong>
+                </div>
+                <div class="card-stat">
+                    <span>Estado:</span>
+                    <strong id="lobby-detail-status">Bajo</strong>
+                </div>
+                <div class="card-update">Actualizado hace <span id="lobby-detail-time">0</span>s</div>
+            </div>
+
+            <!-- TARJETA CAFETÍN -->
+            <div class="zone-card rojo" id="card-cafetin" data-zone="Cafetín">
+                <div class="card-header">
+                    <h3>☕ Cafetín</h3>
+                    <span class="priority-badge urgente" id="priority-cafetin">Urgente</span>
+                </div>
+                <div class="card-stat">
+                    <span>Basura:</span>
+                    <strong><span id="cafetin-detail-percent">78</span>%</strong>
+                </div>
+                <div class="card-stat">
+                    <span>Estado:</span>
+                    <strong id="cafetin-detail-status">Alto</strong>
+                </div>
+                <div class="card-update">Actualizado hace <span id="cafetin-detail-time">0</span>s</div>
+            </div>
+        </aside>
+
+    </main>
+
+    <!-- MODAL PARA DETALLES DE ZONA -->
+    <div class="modal" id="zoneModal">
+        <div class="modal-content">
+            <span class="modal-close">&times;</span>
+            <h2 id="modal-title">Patio</h2>
+            <div class="modal-body">
+                <p><strong>Nivel de basura:</strong> <span id="modal-percentage">18</span>%</p>
+                <p><strong>Estado:</strong> <span id="modal-status">Bajo</span></p>
+                <p><strong>Prioridad:</strong> <span id="modal-priority">Normal</span></p>
+                <p><strong>Última actualización:</strong> <span id="modal-updated">Hace 0 segundos</span></p>
+                <p><strong>Recomendación:</strong> <span id="modal-recommendation">Sin acción requerida</span></p>
+            </div>
+        </div>
+    </div>
+
+    <script src="../script.js/script.js"></script>
+
+</body>
+
+</html>
